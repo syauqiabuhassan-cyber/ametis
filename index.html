@@ -53,13 +53,18 @@
                font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; color: var(--lembut); background: rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 10px 12px; box-sizing: border-box; }
     #semula { font: inherit; font-size: 15px; padding: 10px 20px; border-radius: 8px; border: 0; background: var(--emas); color: var(--latar); cursor: pointer; }
     #semula:focus-visible { outline: 2px solid var(--biru); outline-offset: 3px; }
+    #mula { font: inherit; font-size: clamp(16px, 4.4vmin, 22px); font-weight: 700; letter-spacing: 0.03em; padding: 12px 30px; border: 0; border-radius: 999px;
+            background: linear-gradient(180deg, #ffe08c, var(--emas)); color: var(--latar); cursor: pointer; box-shadow: 0 6px 22px rgba(239, 195, 90, 0.45);
+            animation: denyut 1.6s ease-in-out infinite; }
+    #mula:focus-visible { outline: 2px solid var(--biru); outline-offset: 3px; }
+    @keyframes denyut { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.06); } }
     #pusing { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
               padding: 24px; text-align: center; background: var(--latar); }
     #pusing .phone { width: 46px; height: 80px; border: 4px solid var(--emas); border-radius: 10px; animation: pusing 2.2s ease-in-out infinite; }
     #pusing p { margin: 0; font-size: 17px; line-height: 1.45; color: var(--teks); max-width: 18em; }
     @keyframes pusing { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
     @media (orientation: portrait) and (pointer: coarse) { #pusing { display: flex; } }
-    @media (prefers-reduced-motion: reduce) { #pusing .phone { animation: none; } .bar > i { transition: none; } }
+    @media (prefers-reduced-motion: reduce) { #pusing .phone { animation: none; } .bar > i { transition: none; } #mula { animation: none; } }
   </style>
 </head>
 <body>
@@ -72,6 +77,7 @@
     <p id="petua">Main dalam kedudukan mendatar. Kali pertama, permainan dimuat turun dahulu; dengan internet perlahan ia mengambil beberapa minit. Biarkan skrin terbuka sehingga selesai.<span id="petua-ios" hidden> Di iPhone, tekan Kongsi dalam Safari (atau ••• kemudian Kongsi) dan pilih “Tambah ke Skrin Utama” untuk bermain dalam skrin penuh.</span></p>
     <pre id="butiran" hidden></pre>
     <button id="semula" type="button" hidden>Muat semula</button>
+    <button id="mula" type="button" hidden>▶ Ketik untuk bermula</button>
   </div>
   <div id="pusing">
     <div class="phone"></div>
@@ -96,6 +102,76 @@
         var apl = navigator.standalone === true || (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches));
         if (ios && !apl) document.getElementById("petua-ios").hidden = false;
       } catch (e) {}
+      var butangMula = document.getElementById("mula");
+
+      // ---- bunyi: pelayar (terutama Safari di iPhone) hanya membenarkan bunyi selepas pemain menyentuh skrin ----
+      // Konteks audio Unity ditangkap di sini dan dihidupkan semasa sentuhan yang sah (touchend, klik atau kekunci).
+      // Unity sendiri hanya mencuba pada touchstart, yang tidak dikira oleh iPhone, jadi lagu menu tidak bermula.
+      var konteksBunyi = [];
+      window.__hikayatBunyi = konteksBunyi;   // untuk semakan dari konsol pelayar
+      try {
+        var AsalAC = window.AudioContext || window.webkitAudioContext;
+        if (AsalAC) {
+          var BalutAC = function (pilihan) {
+            var c = pilihan === undefined ? new AsalAC() : new AsalAC(pilihan);
+            konteksBunyi.push(c);
+            return c;
+          };
+          BalutAC.prototype = AsalAC.prototype;
+          window.AudioContext = BalutAC;
+          if (window.webkitAudioContext) window.webkitAudioContext = BalutAC;
+        }
+      } catch (e) {}
+      function bunyiHidup() {
+        for (var i = 0; i < konteksBunyi.length; i++) if (konteksBunyi[i].state !== "running") return false;
+        return true;
+      }
+      function hidupkanBunyi() {
+        konteksBunyi.forEach(function (c) {
+          if (c.state === "running" || c.state === "closed") return;
+          try {
+            var j = c.resume();
+            if (j && j.catch) j.catch(function () {});
+            // iPhone lama: satu sampel senyap dimainkan dalam sentuhan yang sama
+            var s = c.createBufferSource();
+            s.buffer = c.createBuffer(1, 1, 22050);
+            s.connect(c.destination);
+            s.start(0);
+          } catch (e) {}
+        });
+      }
+      ["touchend", "pointerup", "click", "keydown"].forEach(function (n) { window.addEventListener(n, hidupkanBunyi, true); });
+
+      // Selepas permainan siap: jika bunyi masih dikunci, tunggu satu ketikan ("Ketik untuk bermula") supaya lagu
+      // menu utama bermula serentak dengan menu, bukan selepas sentuhan pertama dalam permainan.
+      function sembunyiMuat() { muat.hidden = true; muat.style.display = "none"; }
+      function tutupMuat() {
+        if (bunyiHidup()) { sembunyiMuat(); return; }
+        catat("menunggu ketikan untuk bunyi");
+        maju.parentNode.style.display = "none";
+        document.getElementById("petua").style.display = "none";
+        statusEl.className = "";
+        statusEl.textContent = "Permainan sedia!";
+        butangMula.hidden = false;
+        muat.style.cursor = "pointer";
+        var sudah = false, pemantau = 0;
+        var mula = function (e) {
+          if (e && e.type === "touchend") e.preventDefault();
+          if (e && e.type === "keydown" && e.key !== "Enter" && e.key !== " ") return;
+          if (sudah) return;
+          sudah = true;
+          clearInterval(pemantau);
+          window.removeEventListener("keydown", mula);
+          hidupkanBunyi();
+          catat(e ? "pemain menekan mula" : "bunyi dibuka tanpa ketikan");
+          sembunyiMuat();
+        };
+        muat.addEventListener("click", mula);
+        muat.addEventListener("touchend", mula);
+        window.addEventListener("keydown", mula);
+        // jika pelayar membuka bunyi dengan cara lain, skrin ini ditutup sendiri
+        pemantau = setInterval(function () { if (bunyiHidup()) mula(); }, 300);
+      }
 
       var BINAAN = window.HIKAYAT_BINAAN || "tiada";
       var AKHIRAN = window.HIKAYAT_AKHIRAN || "";
@@ -499,10 +575,9 @@
             siap = true;
             window.unityInstance = inst;
             catat("permainan siap");
-            muat.hidden = true;
-            muat.style.display = "none";
             hantar("berjaya");
             setTimeout(bersihSimpanan, 15000);
+            tutupMuat();
           }).catch(gagalMuat);
         } catch (e) { gagalMuat(e); }
       };
