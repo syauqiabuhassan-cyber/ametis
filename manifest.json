@@ -1,0 +1,24 @@
+{
+  "name": "Ametis",
+  "short_name": "Ametis",
+  "description": "Ametis: Legenda SK Pulau Indah 2",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#120d1c",
+  "theme_color": "#120d1c",
+  "icons": [
+    {
+      "src": "ikon-ametis-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
+    {
+      "src": "ikon-ametis-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}

@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Ametis">
+  <meta name="theme-color" content="#120d1c">
+  <meta name="description" content="Ametis: Legenda SK Pulau Indah 2. Permainan pengembaraan 3D dengan kuiz tatabahasa Bahasa Melayu.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Ametis: Legenda SK Pulau Indah 2">
+  <meta property="og:description" content="Kabus ungu itu menidurkan seisi sekolah... kecuali kamu. Main terus dalam pelayar.">
+  <meta property="og:url" content="https://syauqiabuhassan-cyber.github.io/ametis/">
+  <meta property="og:image" content="https://syauqiabuhassan-cyber.github.io/ametis/kongsi.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <!-- ikon dan manifest: "Tambah ke Skrin Utama" membuka permainan sebagai aplikasi tanpa bar pelayar -->
+  <link rel="apple-touch-icon" href="ikon-ametis-180.png">
+  <link rel="icon" type="image/png" href="ikon-ametis-512.png">
+  <link rel="manifest" href="manifest.json">
+  <title>Ametis</title>
+  <style>
+    :root { --latar: #120d1c; --latar2: #2c2140; --teks: #f3ead8; --emas: #efc35a; --biru: #7fdcff; --lembut: #c9bdd6; --pudar: #9d90ab; --ralat: #ffb4c1; color-scheme: dark; }
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: var(--latar); overflow: hidden; overscroll-behavior: none; }
+    body { position: fixed; inset: 0; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+           font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: var(--teks); }
+    [hidden] { display: none !important; }
+    #unity-canvas { position: fixed; top: env(safe-area-inset-top, 0px); left: env(safe-area-inset-left, 0px);
+                    width: calc(100vw - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+                    height: calc(100vh - env(safe-area-inset-top, 0px)); height: calc(100dvh - env(safe-area-inset-top, 0px)); display: block; background: var(--latar); touch-action: none; outline: none; }
+    #muat { position: fixed; inset: 0; z-index: 5; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+            padding: 24px; text-align: center;
+            background: linear-gradient(180deg, rgba(14,6,26,0.5) 0%, rgba(14,6,26,0.3) 45%, rgba(14,6,26,0.82) 100%), url(cover.webp) 62% center / cover no-repeat, var(--latar); }
+    /* skrin mendatar: kandungan di kiri supaya Ayra dalam gambar sampul tidak ditutup */
+    @media (min-aspect-ratio: 4/3) {
+      #muat { align-items: flex-start; text-align: left; padding-left: max(24px, 7vw, calc(env(safe-area-inset-left, 0px) + 16px));
+              background: linear-gradient(90deg, rgba(14,6,26,0.84) 0%, rgba(14,6,26,0.58) 32%, rgba(14,6,26,0) 62%), url(cover.webp) center / cover no-repeat, var(--latar); }
+      #muat h1 img { margin-left: calc(-1 * min(3.4vw, 24px)) !important; }
+      #muat p { max-width: min(34em, 48vw); }
+    }
+    #muat h1 { margin: 0; font-size: clamp(26px, 7vmin, 52px); color: var(--emas); letter-spacing: 0.01em; line-height: 1; }
+    #muat h1 img { display: block; width: min(84vw, 120vh, 660px); height: auto; margin: 0 auto; filter: drop-shadow(0 6px 18px rgba(0,0,0,0.55)); }
+    #muat .sub, #muat p { text-shadow: 0 2px 6px rgba(0,0,0,0.85); }
+    #muat .sub { margin: 0; font-size: clamp(12px, 2.6vmin, 16px); color: var(--biru); letter-spacing: 0.18em; text-transform: uppercase; }
+    #muat p { margin: 0; max-width: 34em; font-size: clamp(13px, 2.8vmin, 17px); line-height: 1.45; color: var(--lembut); }
+    .bar { width: min(70vw, 440px); height: 10px; border-radius: 6px; background: rgba(255, 255, 255, 0.12); overflow: hidden; }
+    .bar > i { display: block; width: 0%; height: 100%; background: linear-gradient(90deg, #b583f2, var(--emas)); transition: width 0.2s; }
+    #status { font-variant-numeric: tabular-nums; }
+    #status.ralat { color: var(--ralat); }
+    #petua { font-size: clamp(12px, 2.4vmin, 15px) !important; color: var(--pudar) !important; }
+    #butiran { margin: 0; width: min(92vw, 620px); max-height: 32vh; overflow: auto; text-align: left; white-space: pre-wrap; -webkit-user-select: text; user-select: text;
+               font: 12px/1.45 ui-monospace, Menlo, Consolas, monospace; color: var(--lembut); background: rgba(255, 255, 255, 0.06); border-radius: 8px; padding: 10px 12px; box-sizing: border-box; }
+    #semula { font: inherit; font-size: 15px; padding: 10px 20px; border-radius: 8px; border: 0; background: var(--emas); color: var(--latar); cursor: pointer; }
+    #semula:focus-visible { outline: 2px solid var(--biru); outline-offset: 3px; }
+    #pusing { position: fixed; inset: 0; z-index: 9; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+              padding: 24px; text-align: center; background: var(--latar); }
+    #pusing .phone { width: 46px; height: 80px; border: 4px solid var(--emas); border-radius: 10px; animation: pusing 2.2s ease-in-out infinite; }
+    #pusing p { margin: 0; font-size: 17px; line-height: 1.45; color: var(--teks); max-width: 18em; }
+    @keyframes pusing { 0%, 25% { transform: rotate(0deg); } 55%, 100% { transform: rotate(-90deg); } }
+    @media (orientation: portrait) and (pointer: coarse) { #pusing { display: flex; } }
+    @media (prefers-reduced-motion: reduce) { #pusing .phone { animation: none; } .bar > i { transition: none; } }
+  </style>
+</head>
+<body>
+  <canvas id="unity-canvas" tabindex="-1"></canvas>
+  <div id="muat">
+    <p class="sub">Legenda SK Pulau Indah 2</p>
+    <h1><img src="logo.webp" alt="Ametis" width="768" height="240"></h1>
+    <div class="bar"><i id="maju"></i></div>
+    <p id="status">Memuatkan permainan…</p>
+    <p id="petua">Main dalam kedudukan mendatar. Kali pertama, permainan dimuat turun dahulu; dengan internet perlahan ia mengambil beberapa minit. Biarkan skrin terbuka sehingga selesai.<span id="petua-ios" hidden> Di iPhone, tekan Kongsi dalam Safari (atau ••• kemudian Kongsi) dan pilih “Tambah ke Skrin Utama” untuk bermain dalam skrin penuh.</span></p>
+    <pre id="butiran" hidden></pre>
+    <button id="semula" type="button" hidden>Muat semula</button>
+  </div>
+  <div id="pusing">
+    <div class="phone"></div>
+    <p>Pusingkan phone ke kedudukan mendatar untuk bermain.</p>
+  </div>
+  <script>
+    // bahagian.js menerangkan binaan semasa (cap setiap fail). Sentiasa ambil salinan terkini (bukan salinan lama dalam
+    // cache pelayar) supaya fail versi lama tidak bercampur dengan versi baharu selepas permainan dikemas kini.
+    document.write('<script src="Build/bahagian.js?t=' + Date.now() + '"><\/script>');
+  </script>
+  <script>
+    (function () {
+      var statusEl = document.getElementById("status");
+      var maju = document.getElementById("maju");
+      var muat = document.getElementById("muat");
+      var butiran = document.getElementById("butiran");
+      var semula = document.getElementById("semula");
+      semula.addEventListener("click", function () { location.reload(); });
+      // iPhone/iPad dalam Safari: tunjuk petua "Tambah ke Skrin Utama" (tidak perlu jika sudah dibuka dari ikon skrin utama)
+      try {
+        var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+        var apl = navigator.standalone === true || (window.matchMedia && (matchMedia("(display-mode: standalone)").matches || matchMedia("(display-mode: fullscreen)").matches));
+        if (ios && !apl) document.getElementById("petua-ios").hidden = false;
+      } catch (e) {}
+
+      var BINAAN = window.HIKAYAT_BINAAN || "tiada";
+      var AKHIRAN = window.HIKAYAT_AKHIRAN || "";
+      var SAIZ = window.HIKAYAT_SAIZ || {};          // saiz sebenar setiap fail binaan (bait), jika diketahui
+      // pautan awam permainan: disalin oleh panduan skrin penuh supaya boleh dibuka dalam Safari atau Chrome
+      window.HIKAYAT_PAUTAN = "https://syauqiabuhassan-cyber.github.io/ametis/";
+
+      // ---- diagnostik: apa yang dibenarkan oleh halaman ini, dan di mana pemuatan berhenti ----
+      var diag = { versi: "2026-12-12 github", binaan: BINAAN, sesi: Math.random().toString(36).slice(2, 10), mula: Date.now(), ua: navigator.userAgent,
+                   skrin: screen.width + "x" + screen.height + "@" + (window.devicePixelRatio || 1), ujian: {}, tahap: [], ralat: [], disekat: [] };
+      var siap = false, gagal = false, dihantar = {}, dataSiap = 0, kodSiap = 0, sedia = false;
+      window.__hikayatDiag = diag;   // untuk semakan dari konsol pelayar
+      function saat() { return ((Date.now() - diag.mula) / 1000).toFixed(1) + "s"; }
+      function catat(t) { diag.tahap.push(saat() + " " + t); }
+      function teks(x) { return String(x && x.message ? x.message : x).slice(0, 300); }
+      function mb(b) { return (b / 1048576).toFixed(1); }
+
+      // ---- pemantau muat turun: bait yang diterima bagi setiap fail besar ----
+      var fail = {};
+      diag.fail = fail;
+      var baitAkhir = Date.now();
+      function tanpaAkhiran(n) { return AKHIRAN && n.slice(-AKHIRAN.length) === AKHIRAN ? n.slice(0, -AKHIRAN.length) : n; }
+      function namaFail(url) { var m = /([^\/?#]+)(?:[?#].*)?$/.exec(url); return m ? m[1] : url; }
+      function rekodFail(nama, jumlah) {
+        var f = fail[nama];
+        if (!f) f = fail[nama] = { dapat: 0, jumlah: SAIZ[nama] || SAIZ[tanpaAkhiran(nama)] || jumlah || 0, mula: +((Date.now() - diag.mula) / 1000).toFixed(1), siap: 0, cache: false };
+        return f;
+      }
+      function terima(f, n) { f.dapat += n; baitAkhir = Date.now(); kemasMaju(); }
+      function selesai(f) { f.siap = +((Date.now() - diag.mula) / 1000).toFixed(1); }
+      function jumlahBait() {
+        var d = 0, j = 0;
+        for (var k in fail) { d += fail[k].dapat; j += Math.max(fail[k].jumlah, fail[k].dapat); }
+        var dijangka = 0;
+        for (var s in SAIZ) dijangka += SAIZ[s];
+        return { dapat: d, jumlah: Math.max(j, dijangka) };
+      }
+      var kemasTerakhir = 0;
+      function kemasMaju() {
+        if (siap || gagal || sedia) return;
+        var t = Date.now();
+        if (t - kemasTerakhir < 250) return;
+        kemasTerakhir = t;
+        var b = jumlahBait();
+        if (!b.jumlah) return;
+        var pecahan = Math.min(1, b.dapat / b.jumlah);
+        var kadar = b.dapat / Math.max(0.5, (t - diag.mula) / 1000) / 1024;
+        maju.style.width = Math.round(pecahan * 90) + "%";
+        statusEl.className = "";
+        statusEl.textContent = "Memuat turun permainan… " + mb(b.dapat) + " / " + mb(b.jumlah) + " MB (" + Math.round(kadar) + " KB/s)";
+      }
+
+      // dipanggil apabila data dan kod sudah dimuat turun
+      function semakSedia() {
+        if (sedia || !dataSiap || !kodSiap || siap || gagal) return;
+        sedia = true;
+        catat("muat turun siap");
+        maju.style.width = "92%";
+        statusEl.className = "";
+        statusEl.textContent = "Menyediakan dunia SK Pulau Indah 2…";
+      }
+
+      function gambaran() {
+        var b = jumlahBait(), r = JSON.parse(JSON.stringify(diag));
+        r.fail = JSON.parse(JSON.stringify(fail));
+        r.bait = b.dapat; r.baitJumlah = b.jumlah;
+        r.kadarKBs = Math.round(b.dapat / Math.max(0.5, (Date.now() - diag.mula) / 1000) / 1024);
+        r.senyapS = Math.round((Date.now() - baitAkhir) / 1000);
+        r.tamat = saat();
+        return r;
+      }
+      function tunjukButiran() {
+        var baris = [];
+        for (var k in diag.ujian) baris.push(k + ": " + diag.ujian[k]);
+        for (var n in fail) baris.push(n + ": " + mb(fail[n].dapat) + "/" + mb(fail[n].jumlah) + " MB" + (fail[n].cache ? " (cache)" : "") + (fail[n].siap ? " siap " + fail[n].siap + "s" : ""));
+        if (diag.disekat.length) baris.push("disekat: " + diag.disekat.slice(-4).join(" | "));
+        if (diag.ralat.length) baris.push("ralat: " + diag.ralat.slice(-3).join(" | "));
+        baris.push("tahap: " + (diag.tahap.length ? diag.tahap[diag.tahap.length - 1] : "-"));
+        butiran.textContent = baris.join("\n");
+        butiran.hidden = false;
+      }
+      // Rekod ringkas disimpan dalam pangkalan data halaman supaya Claude boleh membacanya (sekali bagi setiap sebab).
+      // Dimatikan sejak 2026-11-16: keupayaan pangkalan data membuatkan penonton yang belum log masuk melihat pemberitahuan
+      // "Sign in to see this artifact's data" di bawah skrin permainan. Butiran masih ditunjukkan di skrin jika pemuatan gagal.
+      var HANTAR_DIAGNOSTIK = false;
+      function hantar(sebab) {
+        if (!HANTAR_DIAGNOSTIK || dihantar[sebab]) return;
+        dihantar[sebab] = 1;
+        var r = gambaran();
+        r.sebab = sebab;
+        try {
+          if (window.claude && typeof window.claude.use === "function") {
+            window.claude.use("db").then(function (db) {
+              if (db) return db.collection("diagnostik").add(r);
+            }).catch(function () {});
+          }
+        } catch (e) {}
+      }
+      function gagalMuat(mesej) {
+        diag.ralat.push(saat() + " " + teks(mesej));
+        if (siap || gagal) return;
+        gagal = true;
+        statusEl.className = "ralat";
+        statusEl.textContent = "Permainan tidak dapat dimuatkan: " + teks(mesej).slice(0, 180);
+        tunjukButiran();
+        semula.hidden = false;
+        // beri masa ujian lain selesai sebelum rekod disimpan
+        setTimeout(function () { tunjukButiran(); hantar("ralat"); }, 2000);
+      }
+      window.addEventListener("securitypolicyviolation", function (e) {
+        diag.disekat.push((e.effectiveDirective || e.violatedDirective) + " " + String(e.blockedURI || "").slice(0, 80));
+      });
+      window.addEventListener("error", function (e) { diag.ralat.push(saat() + " " + teks(e.message || e.error || "ralat skrip")); });
+      window.addEventListener("unhandledrejection", function (e) { diag.ralat.push(saat() + " (janji) " + teks(e.reason)); });
+      document.addEventListener("visibilitychange", function () { catat(document.hidden ? "halaman disembunyikan" : "halaman kelihatan semula"); });
+
+      // ---- ujian keupayaan pelayar ----
+      try { diag.ujian.indexedDB = window.indexedDB ? "ada" : "tiada"; }
+      catch (e) { diag.ujian.indexedDB = "disekat"; try { Object.defineProperty(window, "indexedDB", { value: undefined, configurable: true }); } catch (e2) {} }
+      try { diag.ujian.cacheAPI = typeof caches !== "undefined" ? "ada" : "tiada"; }
+      catch (e) { diag.ujian.cacheAPI = "disekat"; try { Object.defineProperty(window, "caches", { value: undefined, configurable: true }); } catch (e2) {} }
+      try { diag.ujian.webgl2 = document.createElement("canvas").getContext("webgl2") ? "ada" : "TIADA"; } catch (e) { diag.ujian.webgl2 = "ralat " + teks(e); }
+      try { if (navigator.connection) diag.ujian.rangkaian = (navigator.connection.effectiveType || "?") + " " + (navigator.connection.downlink || "?") + "Mbps"; } catch (e) {}
+      try { if (navigator.deviceMemory) diag.ujian.memoriGB = navigator.deviceMemory; } catch (e) {}
+      diag.ujian.webassembly = "menguji";
+      try {
+        WebAssembly.instantiate(new Uint8Array([0, 97, 115, 109, 1, 0, 0, 0])).then(
+          function () { diag.ujian.webassembly = "boleh"; },
+          function (e) { diag.ujian.webassembly = "DISEKAT: " + teks(e).slice(0, 140); gagalMuat("pelayar atau halaman ini tidak membenarkan WebAssembly"); });
+      } catch (e) { diag.ujian.webassembly = "DISEKAT: " + teks(e).slice(0, 140); }
+      diag.ujian.workerBlob = "menguji";
+      try {
+        var w = new Worker(URL.createObjectURL(new Blob(["postMessage(1)"], { type: "application/javascript" })));
+        w.onmessage = function () { diag.ujian.workerBlob = "boleh"; w.terminate(); };
+        w.onerror = function () { diag.ujian.workerBlob = "DISEKAT"; };
+      } catch (e) { diag.ujian.workerBlob = "DISEKAT: " + teks(e); }
+      diag.ujian.skripBlob = "menguji";
+      try {
+        var s = document.createElement("script");
+        s.src = URL.createObjectURL(new Blob(["window.__ujiBlob = 1;"], { type: "application/javascript" }));
+        s.onload = function () { diag.ujian.skripBlob = window.__ujiBlob ? "boleh" : "dimuat tetapi tidak dijalankan"; };
+        s.onerror = function () { diag.ujian.skripBlob = "disekat (fail biasa digunakan)"; };
+        document.head.appendChild(s);
+      } catch (e) { diag.ujian.skripBlob = "ralat " + teks(e); }
+
+      // ---- muat turun yang tahan gangguan, dengan simpanan dalam pelayar ----
+      // Setiap fail dimuat turun sepenuhnya oleh halaman ini, disemak dengan cap kandungannya (SHA-256 dalam HIKAYAT_HASH),
+      // kemudian disimpan (Cache API) supaya pembukaan seterusnya pantas dan versi baharu hanya memuat turun fail yang berubah.
+      // Jika sambungan terputus (contohnya aplikasi ke latar belakang) atau tiada data selama 20 saat ketika halaman kelihatan,
+      // muat turun disambung semula dari bait terakhir (jika pelayan menyokong Range) atau dimulakan semula.
+      var asal = window.fetch.bind(window);
+      var CAP = window.HIKAYAT_HASH || {};
+      var NAMA_CACHE = "hikayat-fail";
+      var kunciDipakai = {};
+      function denganMasa(p, ms) { return Promise.race([p, new Promise(function (_, j) { setTimeout(function () { j(new Error("tiada jawapan " + ms + "ms")); }, ms); })]); }
+      function rehat(ms) { return new Promise(function (ok) { setTimeout(ok, ms); }); }
+      function tungguKelihatan() {
+        return new Promise(function (ok) {
+          if (!document.hidden) return ok();
+          var h = function () { if (!document.hidden) { document.removeEventListener("visibilitychange", h); ok(); } };
+          document.addEventListener("visibilitychange", h);
+        });
+      }
+      function capFail(nama) { return CAP[nama] || CAP[tanpaAkhiran(nama)] || ""; }
+      function kunci(url) {
+        var h = capFail(namaFail(url));
+        if (!h) return null;   // tiada cap kandungan: fail tidak disimpan supaya versi lama tidak tercampur
+        var k = url.split(/[?#]/)[0] + "?v=" + h;
+        try { kunciDipakai[new URL(k, location.href).href] = 1; } catch (e) {}
+        return k;
+      }
+      // cap SHA-256 (12 aksara heks pertama); jika pelayar tidak dapat mengira, fail dianggap betul
+      function semakCap(blob, h) {
+        if (!h || !window.crypto || !crypto.subtle || !blob.arrayBuffer) return Promise.resolve(true);
+        return blob.arrayBuffer().then(function (b) { return crypto.subtle.digest("SHA-256", b); }).then(function (d) {
+          var a = new Uint8Array(d), x = "";
+          for (var i = 0; i < 6; i++) x += (a[i] < 16 ? "0" : "") + a[i].toString(16);
+          return x === h;
+        }).catch(function () { return true; });
+      }
+      var janjiCache = null;
+      function bukaCache() {
+        if (janjiCache) return janjiCache;
+        if (typeof caches === "undefined" || !caches) { diag.ujian.simpanan = "tiada"; return (janjiCache = Promise.resolve(null)); }
+        janjiCache = denganMasa(caches.open(NAMA_CACHE), 2500).then(function (c) {
+          diag.ujian.simpanan = "boleh";
+          // buang simpanan cara lama (satu simpanan bagi setiap binaan)
+          denganMasa(caches.keys(), 2500).then(function (k) {
+            k.forEach(function (n) { if (n.indexOf("hikayat-") === 0 && n !== NAMA_CACHE) caches["delete"](n); });
+          }).catch(function () {});
+          return c;
+        }).catch(function (e) { diag.ujian.simpanan = "tidak boleh (" + teks(e).slice(0, 60) + ")"; return null; });
+        return janjiCache;
+      }
+      // selepas permainan bermula: buang fail versi lama daripada simpanan
+      function bersihSimpanan() {
+        bukaCache().then(function (c) {
+          if (!c) return;
+          return denganMasa(c.keys(), 5000).then(function (senarai) {
+            senarai.forEach(function (req) { if (!kunciDipakai[req.url]) c["delete"](req); });
+          });
+        }).catch(function () {});
+      }
+
+      // Muat turun satu fail hingga habis. Hasil: Blob.
+      function muatPenuh(url, f, bolehRange, paksa) {
+        var cebisan = [], dapat = 0, cubaan = 0;
+        function sekali() {
+          var ctl = typeof AbortController === "function" ? new AbortController() : null;
+          var init = {};
+          if (ctl) init.signal = ctl.signal;
+          var sambung = bolehRange && dapat > 0;
+          if (sambung) { init.headers = { Range: "bytes=" + dapat + "-" }; init.cache = "no-store"; }
+          else if (paksa) init.cache = "reload";
+          var akhir = Date.now();
+          var pengawas = setInterval(function () {
+            if (!document.hidden && Date.now() - akhir > 20000 && ctl) { catat("tiada data 20 s: " + namaFail(url)); ctl.abort(); }
+          }, 2000);
+          return asal(url, init).then(function (r) {
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            if (dapat > 0 && !(sambung && r.status === 206)) { terima(f, -dapat); cebisan = []; dapat = 0; }  // mula dari awal
+            akhir = Date.now();
+            if (!r.body || !r.body.getReader) {
+              return r.arrayBuffer().then(function (buf) { cebisan.push(new Uint8Array(buf)); dapat += buf.byteLength; terima(f, buf.byteLength); });
+            }
+            var rd = r.body.getReader();
+            return (function pam() {
+              return rd.read().then(function (x) {
+                if (x.done) return;
+                cebisan.push(x.value); dapat += x.value.length; akhir = Date.now(); terima(f, x.value.length);
+                return pam();
+              });
+            })();
+          }).then(function () {
+            clearInterval(pengawas);
+          }, function (e) {
+            clearInterval(pengawas);
+            cubaan++;
+            f.cubaan = cubaan;
+            catat("sambung semula " + namaFail(url) + " #" + cubaan + " pada " + mb(dapat) + " MB (" + teks(e).slice(0, 50) + ")");
+            if (cubaan > 8) throw e;
+            return rehat(Math.min(10000, 1500 * cubaan)).then(tungguKelihatan).then(sekali);
+          });
+        }
+        return sekali().then(function () { return new Blob(cebisan); });
+      }
+
+      // Ambil satu fail binaan: daripada simpanan jika ada dan betul, jika tidak dari internet. Hasil: Blob.
+      function ambilBlob(url) {
+        var nama = namaFail(url), f = rekodFail(nama, 0), k = kunci(url), h = capFail(nama);
+        // alamat muat turun berversi: cache HTTP pelayar tidak boleh memulangkan fail versi lama dengan nama yang sama
+        var urlVersi = url + (url.indexOf("?") < 0 ? "?" : "&") + (h ? "v=" + h : "b=" + BINAAN);
+        return bukaCache().then(function (c) {
+          var dariSimpanan = (c && k) ? denganMasa(c.match(k), 2500).catch(function () { return null; }) : Promise.resolve(null);
+          return dariSimpanan.then(function (ada) {
+            if (!ada) return null;
+            return ada.blob().then(function (b) {
+              return semakCap(b, h).then(function (betul) {
+                if (betul) { f.cache = true; terima(f, b.size); selesai(f); return b; }
+                catat("simpanan rosak, dimuat turun semula: " + nama);
+                try { c["delete"](k); } catch (e) {}
+                return null;
+              });
+            }).catch(function () { return null; });
+          }).then(function (b) {
+            if (b) return b;
+            return muatPenuh(urlVersi, f, true).then(function (b1) {
+              return semakCap(b1, h).then(function (betul) {
+                if (betul) return b1;
+                catat("fail " + nama + " tidak sepadan, dimuat turun semula dari awal");
+                terima(f, -b1.size);
+                return muatPenuh(urlVersi, f, false, true).then(function (b2) {
+                  return semakCap(b2, h).then(function (betul2) {
+                    if (!betul2) throw new Error("fail " + nama + " rosak semasa dimuat turun");
+                    return b2;
+                  });
+                });
+              });
+            }).then(function (bOk) {
+              selesai(f);
+              if (c && k) {
+                try {
+                  c.put(k, new Response(bOk, { headers: { "Content-Type": "application/octet-stream", "Content-Length": String(bOk.size) } }))
+                    .then(function () { catat("disimpan " + nama); }, function (e) { catat("simpanan gagal " + nama + ": " + teks(e).slice(0, 60)); });
+                } catch (e) {}
+              }
+              return bOk;
+            });
+          });
+        });
+      }
+      function jawapan(blob, nama) {
+        return new Response(blob, { status: 200, headers: { "Content-Type": /\.wasm\.unityweb/.test(nama) ? "application/wasm" : "application/octet-stream",
+                                                            "Content-Length": String(blob.size) } });
+      }
+
+      // ---- fail besar mungkin dipecah kepada beberapa bahagian (.b0, .b1, ...); dimuat turun serentak dan disambung di sini ----
+      var bahagian = window.HIKAYAT_BAHAGIAN || {};
+      window.fetch = function (input, init) {
+        var url = typeof input === "string" ? input : (input && input.url) || "";
+        var bersih = url.split(/[?#]/)[0];
+        for (var asas in bahagian) {
+          if (bersih.slice(-asas.length) !== asas) continue;
+          var kerja = [];
+          for (var i = 0; i < bahagian[asas]; i++) kerja.push(ambilBlob(bersih + ".b" + i + AKHIRAN));
+          return Promise.all(kerja).then(function (senarai) {
+            var blob = new Blob(senarai, { type: "application/octet-stream" });
+            dataSiap = Date.now();
+            catat("data disambung " + blob.size + " bait");
+            semakSedia();
+            return jawapan(blob, "data");
+          });
+        }
+        if (/(^|\/)Build\/[^\/]+$/.test(bersih) && (!init || !init.method || init.method === "GET")) {
+          var nama = namaFail(bersih);
+          return ambilBlob(bersih).then(function (blob) {
+            if (/\.wasm\.unityweb/.test(nama)) { kodSiap = Date.now(); catat("kod siap dimuat turun"); semakSedia(); }
+            if (/\.data\.unityweb/.test(nama)) { dataSiap = Date.now(); catat("data siap dimuat turun"); semakSedia(); }
+            return jawapan(blob, nama);
+          });
+        }
+        return asal(input, init);
+      };
+
+      // ---- skrip blob: tidak dibenarkan di sesetengah hos; rangka kerja Unity dimuat daripada fail biasa ----
+      if (window.HIKAYAT_FRAMEWORK) {
+        var asalURL = URL.createObjectURL.bind(URL);
+        URL.createObjectURL = function (obj) {
+          if (obj && obj.type === "application/javascript" && obj.size === window.HIKAYAT_FRAMEWORK_SAIZ) { catat("rangka kerja dimuat daripada fail"); return window.HIKAYAT_FRAMEWORK + "?v=" + BINAAN; }
+          return asalURL(obj);
+        };
+      }
+
+      // ---- pengawas: muat turun yang terhenti, atau permainan yang tidak bermula selepas muat turun ----
+      setInterval(function () {
+        if (siap || gagal) return;
+        var t = (Date.now() - diag.mula) / 1000;
+        if (t > 60) hantar("sedang-60s");
+        if (t > 180) hantar("sedang-180s");
+        var muatTurunSiap = dataSiap && kodSiap;
+        if (!muatTurunSiap) {
+          var senyap = (Date.now() - baitAkhir) / 1000;
+          if (senyap > 25 && !document.hidden) {
+            statusEl.className = "ralat";
+            statusEl.textContent = "Sambungan terputus " + Math.round(senyap) + " saat; muat turun akan disambung semula sendiri…";
+            if (senyap > 90) {
+              statusEl.textContent = "Muat turun terhenti " + Math.round(senyap) + " saat. Semak sambungan internet, kemudian tekan Muat semula.";
+              tunjukButiran();
+              semula.hidden = false;
+              hantar("terhenti");
+            }
+          }
+        } else {
+          var tunggu = (Date.now() - Math.max(dataSiap, kodSiap)) / 1000;
+          if (tunggu > 45) {
+            statusEl.textContent = "Masih menyediakan permainan (" + Math.round(tunggu) + " saat)…";
+            tunjukButiran();
+            if (tunggu > 60) { semula.hidden = false; hantar("tersekat-selepas-muat-turun"); }
+          }
+        }
+      }, 1000);
+
+      var mudah = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+      var canvas = document.getElementById("unity-canvas");
+      var buildUrl = "Build";
+      var config = {
+        dataUrl: buildUrl + "/Web.data.unityweb" + (bahagian["Web.data.unityweb"] ? "" : AKHIRAN),
+        frameworkUrl: buildUrl + "/Web.framework.js.unityweb" + AKHIRAN,
+        codeUrl: buildUrl + "/Web.wasm.unityweb" + AKHIRAN,
+        streamingAssetsUrl: "StreamingAssets",
+        companyName: "SK Pulau Indah 2",
+        productName: "Ametis",
+        productVersion: "0.1.0",
+        // Cache Unity (IndexedDB) boleh tersangkut dalam bingkai halaman terbenam; simpanan sendiri (Cache API) digunakan.
+        cacheControl: function () { return "no-store"; },
+        showBanner: function (mesej, jenis) {
+          if (jenis === "error") gagalMuat(mesej);
+          else diag.ralat.push(saat() + " (" + jenis + ") " + teks(mesej).slice(0, 200));
+        }
+      };
+      // Skrin retina iPhone mempunyai terlalu banyak piksel untuk WebGL; had 1.5x memberi kelajuan yang lebih lancar.
+      if (mudah) config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 1.5);
+
+      // elak skrol / zum halaman ketika bermain
+      document.addEventListener("touchmove", function (e) { e.preventDefault(); }, { passive: false });
+      document.addEventListener("gesturestart", function (e) { e.preventDefault(); });
+
+      catat("mula");
+      var skrip = document.createElement("script");
+      skrip.src = buildUrl + "/Web.loader.js?v=" + BINAAN;
+      skrip.onload = function () {
+        catat("pemuat siap");
+        try {
+          var akhir = -1;
+          createUnityInstance(canvas, config, function (p) {
+            if (gagal) return;
+            var peratus = Math.round(p * 100);
+            if (peratus !== akhir) { akhir = peratus; if (peratus % 10 === 0) catat(peratus + "%"); }
+            if (sedia) maju.style.width = Math.max(92, peratus) + "%";
+          }).then(function (inst) {
+            siap = true;
+            window.unityInstance = inst;
+            catat("permainan siap");
+            muat.hidden = true;
+            muat.style.display = "none";
+            hantar("berjaya");
+            setTimeout(bersihSimpanan, 15000);
+          }).catch(gagalMuat);
+        } catch (e) { gagalMuat(e); }
+      };
+      skrip.onerror = function () { gagalMuat("fail Build/Web.loader.js tidak dapat dimuatkan"); };
+      document.body.appendChild(skrip);
+    })();
+  </script>
+
+</body>
+</html>
