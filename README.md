@@ -9,3 +9,8 @@ Di Android: buka dalam Chrome, tekan ⋮ dan pilih *Tambah ke skrin utama* atau 
 
 Fail dalam repositori ini ialah binaan web yang dijana daripada projek Unity. Jangan sunting fail dalam folder `Build`
 secara manual; setiap versi baharu menggantikan semuanya.
+
+## Hak cipta
+
+Hak Cipta © 2026 Mohd Syauqi bin Abu Hassan. Hak cipta terpelihara. Ini karya proprietari dan tiada lesen diberikan; lihat
+[LICENSE](LICENSE).
