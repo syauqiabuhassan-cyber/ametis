@@ -1,7 +1,7 @@
 window.HIKAYAT_BAHAGIAN = {"Web.data.unityweb": 6};
 window.HIKAYAT_AKHIRAN = ".wasm";
 window.HIKAYAT_FRAMEWORK = "Build/Web.framework.js";
-window.HIKAYAT_FRAMEWORK_SAIZ = 462088;
-window.HIKAYAT_BINAAN = "20261216-191556";
-window.HIKAYAT_SAIZ = {"Web.data.unityweb.b0": 14680064, "Web.data.unityweb.b1": 14680064, "Web.data.unityweb.b2": 14680064, "Web.data.unityweb.b3": 14680064, "Web.data.unityweb.b4": 14680064, "Web.data.unityweb.b5": 1961778, "Web.framework.js.unityweb": 79026, "Web.wasm.unityweb": 7044475};
-window.HIKAYAT_HASH = {"Web.data.unityweb.b0": "a14a035075de", "Web.data.unityweb.b1": "a4b2904d3f57", "Web.data.unityweb.b2": "c2b6bb3ec10a", "Web.data.unityweb.b3": "0014345aa308", "Web.data.unityweb.b4": "0de66ec57dda", "Web.data.unityweb.b5": "6980832d5771", "Web.framework.js.unityweb": "e26448b4021a", "Web.wasm.unityweb": "8671c5828825"};
+window.HIKAYAT_FRAMEWORK_SAIZ = 462266;
+window.HIKAYAT_BINAAN = "20261218-111555";
+window.HIKAYAT_SAIZ = {"Web.data.unityweb.b0": 14680064, "Web.data.unityweb.b1": 14680064, "Web.data.unityweb.b2": 14680064, "Web.data.unityweb.b3": 14680064, "Web.data.unityweb.b4": 14680064, "Web.data.unityweb.b5": 2079308, "Web.framework.js.unityweb": 78981, "Web.wasm.unityweb": 7055202};
+window.HIKAYAT_HASH = {"Web.data.unityweb.b0": "0b950fb3b4d1", "Web.data.unityweb.b1": "7c21c5f76493", "Web.data.unityweb.b2": "92473e8c7140", "Web.data.unityweb.b3": "58e6b3f711ca", "Web.data.unityweb.b4": "4ca68e30c91e", "Web.data.unityweb.b5": "d72e3557ce03", "Web.framework.js.unityweb": "dac0a1210e77", "Web.wasm.unityweb": "b48200db33c2"};
